@@ -54,7 +54,7 @@ class MudancaDaSaga(AggregateRoot, LeituraDaSaga):
         transicao: Transicao,
         gatilho: Gatilho,
         envio: Envio | None,
-        dados_do_registro: DadosDoRegistro = DadosDoRegistro(),  # noqa: B008  # VO imutavel
+        dados_do_registro: DadosDoRegistro = DadosDoRegistro(),  # VO imutavel
     ) -> None:
         """Aplica a transicao ja conferida e anota o registro dela."""
         conferir_gatilho(transicao, gatilho)
