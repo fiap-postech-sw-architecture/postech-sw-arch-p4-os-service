@@ -29,7 +29,7 @@ dependencies = [
     # Mensageria (relay e consumidor, RFC-004 secao 5): cliente AMQP, contratos
     # (JSON Schema + AsyncAPI em YAML; rfc3339-validator liga a checagem de
     # date-time do FormatChecker, que sem ele ignora o "format" calado).
-    "pika>=1.4.4",
+    "pika>=1.4.4,<1.5",  # A 1.5 muda o tratamento de recusas do broker e da DLQ.
     "jsonschema>=4.26.0",
     "referencing>=0.37.0",
     "rfc3339-validator>=0.1.4",
