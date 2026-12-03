@@ -136,9 +136,11 @@ Segue o [ADR-043](https://github.com/fiap-postech-sw-architecture/postech-sw-arc
 
 ## CI/CD
 
+Os workflows abaixo registram o CI/CD da entrega. Sua execução depende de o GitHub Actions estar habilitado nas configurações do repositório.
+
 - **CI e segurança**: o `ci.yml` roda `lint`, `type-check`, `security`, `test`, `sonarqube` (com quality gate versionado) e `build` (imagem e `make smoke`), e o `security.yml` roda `pip-audit`, `gitleaks` e `trivy`, em todo PR e toda segunda-feira. Esses nove nomes são os checks obrigatórios da `main`, que é protegida: toda mudança entra por PR, com squash.
 - **CD**: o [`cd.yml`](.github/workflows/cd.yml) roda a cada push na `main` e no `workflow_dispatch`. Com o CI e a segurança verdes, o job `cd` chama o workflow reutilizável do platform ([ADR-042](https://github.com/fiap-postech-sw-architecture/postech-sw-arch-p4-platform/blob/main/docs/arquitetura/adr/fase4/042-cicd-e-deploy-kubernetes.md)): o `image` publica a imagem no GHCR, com SBOM e proveniência, e o `deploy-kind` implanta a plataforma e os três serviços num kind efêmero do runner e roda o smoke e o E2E da saga. O `deploy-remote` é opcional e vem desligado.
-- **Dependabot**: uma vez por semana, para o uv, as actions e as imagens do `Dockerfile` ([`dependabot.yml`](.github/dependabot.yml)).
+- A configuração semanal de uv, actions e imagens do `Dockerfile` está [arquivada](.github/dependabot.yml.disabled).
 - Jobs, permissões, artefatos, como reexecutar e os limites conhecidos: [docs/ci-cd.md](docs/ci-cd.md).
 
 ### O que o `deploy-kind` faz, na ordem
