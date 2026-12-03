@@ -1,6 +1,6 @@
 # CI/CD
 
-Este documento detalha a seção [CI/CD](../README.md#cicd) do README.
+Este documento registra o funcionamento dos workflows durante a fase 4. Veja também a seção [CI/CD](../README.md#cicd) do README.
 
 ## CI e segurança
 
@@ -8,7 +8,7 @@ No GitHub, o workflow `CI` (`.github/workflows/ci.yml`) roda os mesmos gates em 
 
 ## Dependências automatizadas
 
-O Dependabot ([`.github/dependabot.yml`](../.github/dependabot.yml)) abre pull requests para três ecossistemas: `pyproject.toml` e `uv.lock` (uv), as actions dos workflows e as imagens base do `Dockerfile`.
+A [configuração arquivada do Dependabot](../.github/dependabot.yml.disabled) cobria três ecossistemas: `pyproject.toml` e `uv.lock` (uv), as actions dos workflows e as imagens base do `Dockerfile`. A agenda e as regras abaixo registram a configuração da entrega.
 
 - **Agenda:** uma vez por semana, às segundas às 06:00 (São Paulo), com no máximo 3 PRs abertos por ecossistema.
 - **Grupos:** patch e minor de cada ecossistema chegam juntos num PR. Major abre PR próprio, para ser lido com o changelog.
@@ -18,7 +18,7 @@ O Dependabot ([`.github/dependabot.yml`](../.github/dependabot.yml)) abre pull r
 - **Checks:** cada PR passa pelos mesmos checks do CI e da varredura de segurança, inclusive o pip-audit, o trivy e o gate de cobertura.
 - **Python:** no bloco do Docker, major e minor do Python ficam de fora. A versão sobe à mão, de uma vez, em `.python-version`, `UV_PYTHON` e `python-version` dos workflows, `requires-python` e `python_version` (mypy) do `pyproject.toml`, `sonar.python.version` do `sonar-project.properties` e nas duas imagens do `Dockerfile`. Sem isso, o 3.14 → 3.15 chegaria como "minor" e trocaria só a imagem do runtime. O patch vem do rebuild da tag móvel `python:3.14-slim`, sem PR; hoje o bloco do Docker não abre PR, porque as duas linhas `FROM` são `python:3.14-slim` e a única atualização possível está no `ignore`.
 
-Depois do congelamento do código em 06/11/2026, o `open-pull-requests-limit` de cada bloco passa de 3 para 0 (e o valor esperado em `tests/unitarios/test_cd.py` com ele). O 0 desliga só as atualizações de versão: os PRs de segurança do Dependabot, habilitados no repositório, não entram no limite e seguem abrindo. Sobem à mão, porque o Dependabot não os enxerga ou a versão está fixada de propósito: o uv do `Dockerfile` (entra por `COPY --from`, e o Dependabot só lê as linhas `FROM`), o PostgreSQL e o `postgres-exporter` de `k8s/`, o PostgreSQL, o RabbitMQ e o Mailpit do compose, o PostgreSQL e o RabbitMQ dos testes de integração (`tests/conftest.py` e `tests/integracao/broker.py`), a imagem do SonarQube do `ci.yml` e o scanner (`scripts/sonar/analisar.sh`), o trivy, o gitleaks, o pip-audit, o diff-cover, o kubeconform e o actionlint.
+Os seguintes componentes já eram atualizados à mão, porque o Dependabot não os enxerga ou a versão está fixada de propósito: o uv do `Dockerfile` (entra por `COPY --from`, e o Dependabot só lê as linhas `FROM`), o PostgreSQL e o `postgres-exporter` de `k8s/`, o PostgreSQL, o RabbitMQ e o Mailpit do compose, o PostgreSQL e o RabbitMQ dos testes de integração (`tests/conftest.py` e `tests/integracao/broker.py`), a imagem do SonarQube do `ci.yml` e o scanner (`scripts/sonar/analisar.sh`), o trivy, o gitleaks, o pip-audit, o diff-cover, o kubeconform e o actionlint.
 
 ## CD
 

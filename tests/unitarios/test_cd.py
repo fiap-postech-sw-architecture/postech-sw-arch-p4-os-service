@@ -176,10 +176,13 @@ def test_action_de_terceiro_por_sha_de_commit_com_a_tag_em_comentario(
             assert re.fullmatch(r"v\d+(\.\d+)*", versao), ref
 
 
-def test_dependabot_sobe_actions_python_e_imagens_toda_semana_agrupados() -> None:
+def test_configuracao_semanal_do_dependabot_esta_arquivada() -> None:
     # As actions entram por SHA: sem isto nada as atualiza, e o SHA e a tag do
     # comentario sobem juntos no PR dele (o teste `rede` confere o par).
-    config = yaml.safe_load((RAIZ / ".github" / "dependabot.yml").read_text())
+    github = RAIZ / ".github"
+    assert not (github / "dependabot.yml").exists()
+    assert not (github / "dependabot.yaml").exists()
+    config = yaml.safe_load((github / "dependabot.yml.disabled").read_text())
     agenda = {
         "interval": "weekly",
         "day": "monday",
